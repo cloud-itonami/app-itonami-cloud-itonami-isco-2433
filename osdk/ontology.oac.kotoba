@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2433
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.technicalmedicalsalespractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2433")
+  (:iri-base "https://itonami.cloud/ns/technical-medical-sales-practice#")
+
+  (class :technical-medical-sales-practice/SalesAdvisor
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/advisorId)
+    (:required [:technical-medical-sales-practice/advisorId :technical-medical-sales-practice/specialtyCode :technical-medical-sales-practice/certificationLevel :technical-medical-sales-practice/activeSince :technical-medical-sales-practice/isAvailable])
+    (:invariant "An advisor may only recommend products from the active catalog; recommendations must pass subset containment validation before reaching the")
+    (:meaning "Cognitive actor that evaluates product suitability and generates advisory recommendations within the intake-to-advise pipeline stage."))
+
+  (class :technical-medical-sales-practice/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/decisionId)
+    (:required [:technical-medical-sales-practice/decisionId :technical-medical-sales-practice/outcome :technical-medical-sales-practice/escalateFlag :technical-medical-sales-practice/hardInvariantViolation :technical-medical-sales-practice/decidedAt :technical-medical-sales-practice/operationId])
+    (:invariant "No operation may bypass the governor; any hard invariant violation must result in a hold outcome with no override path.")
+    (:meaning "Governance actor that enforces hard invariants (subset containment, conditional membership) and routes operations to commit, request-approva"))
+
+  (class :technical-medical-sales-practice/ProductCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/productId)
+    (:required [:technical-medical-sales-practice/productId :technical-medical-sales-practice/categoryCode :technical-medical-sales-practice/unitPrice :technical-medical-sales-practice/isPrescriptionRequired :technical-medical-sales-practice/lastReviewedAt :technical-medical-sales-practice/operationId])
+    (:invariant "Phase transitions must follow the directed graph :intake -> :advise -> :govern -> :decide -> {commit | request-approval | hold}; no backward")
+    (:meaning "Enumeration of the langgraph StateGraph phases: intake, advise, govern, decide, commit, request-approval, hold."))
+
+  (class :technical-medical-sales-practice/SalesOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/operationId)
+    (:required [:technical-medical-sales-practice/operationId :technical-medical-sales-practice/currentPhase :technical-medical-sales-practice/totalValue :technical-medical-sales-practice/isCommitted :technical-medical-sales-practice/openedAt :technical-medical-sales-practice/advisorId])
+    (:invariant "Ledger entries are append-only and cryptographically verified; no entry may be modified or deleted after recording.")
+    (:meaning "Append-only immutable ledger recording all state transitions and governance actions for compliance traceability."))
+
+  (class :technical-medical-sales-practice/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/ledgerEntryId)
+    (:required [:technical-medical-sales-practice/ledgerEntryId :technical-medical-sales-practice/eventType :technical-medical-sales-practice/actorId :technical-medical-sales-practice/occurredAt :technical-medical-sales-practice/isVerified :technical-medical-sales-practice/operationId])
+    (:invariant "Rules with severity 3 (hard-invariant) cannot be deactivated; rule changes require governor approval before taking effect.")
+    (:meaning "Collection of active compliance rules encoding subset containment and conditional membership constraints."))
+
+  (class :technical-medical-sales-practice/ComplianceRule
+    (:extends [:kotoba/Resource])
+    (:implements [:technical-medical-sales-practice/DomainGovernedArtifact])
+    (:primary-key :technical-medical-sales-practice/ruleId)
+    (:required [:technical-medical-sales-practice/ruleId :technical-medical-sales-practice/ruleType :technical-medical-sales-practice/severity :technical-medical-sales-practice/isActive :technical-medical-sales-practice/lastModifiedAt :technical-medical-sales-practice/decisionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance rule encoding subset containment or conditional membership constraints checked during the govern stage."))
+
+  (relation :technical-medical-sales-practice/advisorHandlesOperation
+    (:from :technical-medical-sales-practice/SalesAdvisor)
+    (:to :technical-medical-sales-practice/SalesOperation)
+    (:foreign-key :technical-medical-sales-practice/advisorId))
+
+  (relation :technical-medical-sales-practice/operationTriggersDecision
+    (:from :technical-medical-sales-practice/SalesOperation)
+    (:to :technical-medical-sales-practice/GovernanceDecision)
+    (:foreign-key :technical-medical-sales-practice/operationId))
+
+  (relation :technical-medical-sales-practice/operationReferencesProduct
+    (:from :technical-medical-sales-practice/SalesOperation)
+    (:to :technical-medical-sales-practice/ProductCatalogEntry)
+    (:foreign-key :technical-medical-sales-practice/operationId))
+
+  (relation :technical-medical-sales-practice/decisionValidatedByRule
+    (:from :technical-medical-sales-practice/GovernanceDecision)
+    (:to :technical-medical-sales-practice/ComplianceRule)
+    (:foreign-key :technical-medical-sales-practice/decisionId))
+
+  (relation :technical-medical-sales-practice/operationRecordedInLedger
+    (:from :technical-medical-sales-practice/SalesOperation)
+    (:to :technical-medical-sales-practice/AuditLedgerEntry)
+    (:foreign-key :technical-medical-sales-practice/operationId))
+
+  (action :technical-medical-sales-practice/initiate-intake
+    (:target :technical-medical-sales-practice/SalesOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new sales operation and transitions it into the intake phase of the StateGraph pipeline."))
+
+  (action :technical-medical-sales-practice/generate-advisory
+    (:target :technical-medical-sales-practice/SalesAdvisor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes the advisor actor to evaluate product suitability and produce recommendations for the current operation."))
+
+  (action :technical-medical-sales-practice/execute-governance-check
+    (:target :technical-medical-sales-practice/ComplianceRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs subset containment and conditional membership validation against active compliance rules."))
+
+  (action :technical-medical-sales-practice/record-decision
+    (:target :technical-medical-sales-practice/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Persists the governance outcome (commit, request-approval, or hold) into the decision record."))
+
+  (action :technical-medical-sales-practice/commit-operation
+    (:target :technical-medical-sales-practice/SalesOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes the operation by transitioning to the commit phase when the decision outcome is ok."))
+
+  (action :technical-medical-sales-practice/append-ledger-entry
+    (:target :technical-medical-sales-practice/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit record to the ledger for any state transition or governance action."))
+
+)
