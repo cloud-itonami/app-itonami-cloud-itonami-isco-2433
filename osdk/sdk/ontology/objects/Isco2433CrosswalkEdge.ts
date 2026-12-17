@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SalesOperation } from './SalesOperation.js';
+import type { Isco2433ConceptNode } from './Isco2433ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProductCatalogEntry {
+export namespace Isco2433CrosswalkEdge {
   export type PropertyKeys =
-    | 'categoryCode'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPrescriptionRequired'
-    | 'lastReviewedAt'
-    | 'operationId'
-    | 'productId'
-    | 'unitPrice'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencingOperations: $SingleLinkAccessor<SalesOperation>;
+    readonly sourceConcept: $SingleLinkAccessor<Isco2433ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CategoryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly categoryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -68,33 +82,33 @@ export namespace ProductCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsPrescriptionRequired'
+     *   display name: 'MappingRelation'
      */
-    readonly isPrescriptionRequired: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastReviewedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastReviewedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly operationId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductId'
+     *   display name: 'TargetConceptCode'
      */
-    readonly productId: $PropType['string'];
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitPrice'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly unitPrice: $PropType['double'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace ProductCatalogEntry {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProductCatalogEntry, ProductCatalogEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2433CrosswalkEdge, Isco2433CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProductCatalogEntry.Props = keyof ProductCatalogEntry.Props,
-  > = $Osdk.Instance<ProductCatalogEntry, OPTIONS, K>;
+    K extends keyof Isco2433CrosswalkEdge.Props = keyof Isco2433CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco2433CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProductCatalogEntry.Props = keyof ProductCatalogEntry.Props,
+    K extends keyof Isco2433CrosswalkEdge.Props = keyof Isco2433CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProductCatalogEntry extends $ObjectTypeDefinition {
+export interface Isco2433CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProductCatalogEntry';
-  primaryKeyApiName: 'productId';
+  apiName: 'Isco2433CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProductCatalogEntry.ObjectSet;
-    props: ProductCatalogEntry.Props;
-    linksType: ProductCatalogEntry.Links;
-    strictProps: ProductCatalogEntry.StrictProps;
-    requiredProps: 'productId';
-    apiName: 'ProductCatalogEntry';
-    description: 'A medical or technical product entry subject to subset containment checks during the advise stage.';
-    displayName: 'Product Catalog Entry';
+    objectSet: Isco2433CrosswalkEdge.ObjectSet;
+    props: Isco2433CrosswalkEdge.Props;
+    linksType: Isco2433CrosswalkEdge.Links;
+    strictProps: Isco2433CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco2433CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-2433 concepts to external registries.';
+    displayName: 'ISCO-2433 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,42 @@ export interface ProductCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingOperations: $ObjectMetadata.Link<SalesOperation, false>;
+      sourceConcept: $ObjectMetadata.Link<Isco2433ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'productId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CategoryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      categoryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +217,33 @@ export interface ProductCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPrescriptionRequired'
+       *   display name: 'MappingRelation'
        */
-      isPrescriptionRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastReviewedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastReviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      operationId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductId'
+       *   display name: 'TargetConceptCode'
        */
-      productId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitPrice'
+       *   display name: 'TargetSchemeCode'
        */
-      unitPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface ProductCatalogEntry extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ProductCatalogEntry';
+    rid: 'ri.Isco2433CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'productId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProductCatalogEntry = {
+export const Isco2433CrosswalkEdge = {
   type: 'object',
-  apiName: 'ProductCatalogEntry',
+  apiName: 'Isco2433CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'productId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProductCatalogEntry',
+    rid: 'ri.Isco2433CrosswalkEdge',
   },
-} satisfies ProductCatalogEntry & { internalDoNotUseMetadata: { rid: string } } as ProductCatalogEntry;
+} satisfies Isco2433CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco2433CrosswalkEdge;
